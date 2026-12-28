@@ -76,6 +76,30 @@ module Signore
 
         _(sig).must_equal Signature.new(text:)
       end
+
+      it 'replaces double hyphens with em dashes' do
+        stream = "word -- word\n\n\n\n\n"
+        sig = nil
+        capture_io { sig = SigFromStream.call(StringIO.new(stream)) }
+
+        _(sig).must_equal Signature.new(text: 'word — word')
+      end
+
+      it 'treats quotes after digits as closing quotes' do
+        stream = "5'6\" tall\n\n\n\n\n"
+        sig = nil
+        capture_io { sig = SigFromStream.call(StringIO.new(stream)) }
+
+        _(sig).must_equal Signature.new(text: '5’6’ tall')
+      end
+
+      it 'treats a quote at the end of the text as a closing quote' do
+        stream = "end with quote '\n\n\n\n\n"
+        sig = nil
+        capture_io { sig = SigFromStream.call(StringIO.new(stream)) }
+
+        _(sig).must_equal Signature.new(text: 'end with quote ’')
+      end
     end
   end
 end
